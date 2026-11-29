@@ -17,7 +17,7 @@ public class TeleOpInitial2627 extends OpMode {
     DcMotor front_left, front_right, back_left, back_right;
     DcMotorEx shooter, intake;
     IMU imu;
-    Servo shooter_servo;
+    // Servo shooter_servo; ** AV temporarily disabled on 11-29 to test Mac AS and Dell AS
 
     // 5 speed levels — left bumper = slower, right bumper = faster
     private static final double[] SPEED_MODES = {0.25, 0.40, 0.60, 0.80, 1.00};
@@ -51,7 +51,7 @@ public class TeleOpInitial2627 extends OpMode {
         back_right = hardwareMap.get(DcMotor.class, "back_right");
         intake = hardwareMap.get(DcMotorEx.class, "intake");
         shooter = hardwareMap.get(DcMotorEx.class, "shooter");
-        shooter_servo = hardwareMap.get(Servo.class, "shooter_servo");
+        // shooter_servo = hardwareMap.get(Servo.class, "shooter_servo"); ** AV temporarily disabled
 
 
         // Motor directions
