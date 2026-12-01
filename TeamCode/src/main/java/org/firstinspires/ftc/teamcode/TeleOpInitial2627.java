@@ -18,6 +18,10 @@ public class TeleOpInitial2627 extends OpMode {
     DcMotorEx shooter, intake;
     IMU imu;
     // Servo shooter_servo; ** AV temporarily disabled on 11-29 to test Mac AS and Dell AS
+    Servo shooter_gate;
+    double START_POS = 0.45;
+    double MOVED_POS = 0.62;   // about 45° from start
+
 
     // 5 speed levels — left bumper = slower, right bumper = faster
     private static final double[] SPEED_MODES = {0.25, 0.40, 0.60, 0.80, 1.00};
@@ -51,7 +55,9 @@ public class TeleOpInitial2627 extends OpMode {
         back_right = hardwareMap.get(DcMotor.class, "back_right");
         intake = hardwareMap.get(DcMotorEx.class, "intake");
         shooter = hardwareMap.get(DcMotorEx.class, "shooter");
+        shooter_gate = hardwareMap.get(Servo.class, "shooter_gate");
         // shooter_servo = hardwareMap.get(Servo.class, "shooter_servo"); ** AV temporarily disabled
+
 
 
         // Motor directions
@@ -80,6 +86,7 @@ public class TeleOpInitial2627 extends OpMode {
         intake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         intake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        shooter_gate.setPosition(START_POS);    // starting point for servo
 
         // IMU — built into the REV Control Hub.
         // Adjust logoFacingDirection / usbFacingDirection to match how your
@@ -105,6 +112,12 @@ public class TeleOpInitial2627 extends OpMode {
 
         boolean aPressed = gamepad1.a;
         boolean xPressed = gamepad1.x;
+
+        if (gamepad1.right_trigger > 0.5) {
+            shooter_gate.setPosition(MOVED_POS);
+        } else {
+            shooter_gate.setPosition(START_POS);
+        }
 
         if (aPressed && !prevA) {
             intakeOn = !intakeOn;
@@ -133,7 +146,7 @@ public class TeleOpInitial2627 extends OpMode {
         }
 
         if (shooterOn) {
-            shooter.setVelocity(1500);
+            shooter.setVelocity(-1500);
         } else {
             shooter.setVelocity(0);
         }
@@ -239,6 +252,8 @@ public class TeleOpInitial2627 extends OpMode {
 
         // ── TELEMETRY ─────────────────────────────────────────────────────────
         double headingDeg = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
+        telemetry.addData("Trigger", gamepad1.right_trigger);
+        telemetry.addData("Servo pos", shooter_gate.getPosition());
         telemetry.addData("Mode", headlessMode ? "HEADLESS (field-centric)" : "ROBOT-centric");
         telemetry.addData("Heading", "%.1f°  (Y = reset)", headingDeg);
         telemetry.addData("Speed", "[ LB ] " + SPEED_LABELS[speedIndex]
