@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -11,14 +12,18 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
+@Disabled
 @TeleOp(name = "TeleOpInitial2627", group = "Drive")
 public class TeleOpInitial2627 extends OpMode {
 
     DcMotor front_left, front_right, back_left, back_right;
     DcMotorEx shooter, intake;
     IMU imu;
-    // Servo shooter_servo; ** AV temporarily disabled on 11-29 to test Mac AS and Dell AS
-    Servo shooter_gate;
+
+    Servo shooter_gate, shooter_holder_right, shooter_holder_left;
+
+    double gate_neutral = 0.0;
+    double gate_raised = 1.0;
     double START_POS = 0.45;
     double MOVED_POS = 0.62;   // about 45° from start
 
@@ -55,8 +60,9 @@ public class TeleOpInitial2627 extends OpMode {
         back_right = hardwareMap.get(DcMotor.class, "back_right");
         intake = hardwareMap.get(DcMotorEx.class, "intake");
         shooter = hardwareMap.get(DcMotorEx.class, "shooter");
+        shooter_holder_right = hardwareMap.get(Servo.class, "shooter_holder_right");
+        shooter_holder_left = hardwareMap.get(Servo.class, "shooter_holder_left");
         shooter_gate = hardwareMap.get(Servo.class, "shooter_gate");
-        // shooter_servo = hardwareMap.get(Servo.class, "shooter_servo"); ** AV temporarily disabled
 
 
 
@@ -87,6 +93,8 @@ public class TeleOpInitial2627 extends OpMode {
         shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         intake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         shooter_gate.setPosition(START_POS);    // starting point for servo
+        shooter_holder_right.setPosition(gate_neutral);
+        shooter_holder_left.setPosition(gate_neutral);
 
         // IMU — built into the REV Control Hub.
         // Adjust logoFacingDirection / usbFacingDirection to match how your
@@ -104,7 +112,9 @@ public class TeleOpInitial2627 extends OpMode {
     }
 
     public void start() {
-
+        // shooter_holder_left.setPosition(gate_raised);
+        //shooter_holder_right.setPosition(gate_raised);
+        shooter_gate.setPosition(START_POS);
     }
 
     @Override
@@ -112,6 +122,15 @@ public class TeleOpInitial2627 extends OpMode {
 
         boolean aPressed = gamepad1.a;
         boolean xPressed = gamepad1.x;
+        boolean leftBumperPressed = gamepad1.left_bumper;
+
+        if(leftBumperPressed ) { //&& !prevLeftBumper
+            shooter_holder_right.setPosition(gate_raised);
+            shooter_holder_left.setPosition(gate_raised);
+        } else {
+            shooter_holder_left.setPosition(gate_neutral);
+            shooter_holder_right.setPosition(gate_neutral);
+        }
 
         if (gamepad1.right_trigger > 0.5) {
             shooter_gate.setPosition(MOVED_POS);
@@ -253,19 +272,21 @@ public class TeleOpInitial2627 extends OpMode {
         // ── TELEMETRY ─────────────────────────────────────────────────────────
         double headingDeg = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
         telemetry.addData("Trigger", gamepad1.right_trigger);
-        telemetry.addData("Servo pos", shooter_gate.getPosition());
-        telemetry.addData("Mode", headlessMode ? "HEADLESS (field-centric)" : "ROBOT-centric");
-        telemetry.addData("Heading", "%.1f°  (Y = reset)", headingDeg);
-        telemetry.addData("Speed", "[ LB ] " + SPEED_LABELS[speedIndex]
-                + " [ RB ]  (" + (speedIndex + 1) + "/5)");
-        telemetry.addData("FL / FR", "%.2f  /  %.2f", fl, fr);
-        telemetry.addData("BL / BR", "%.2f  /  %.2f", bl, br);
-        telemetry.addData("Enc FL/FR", "%d  /  %d",
-                front_left.getCurrentPosition(), front_right.getCurrentPosition());
-        telemetry.addData("Enc BL/BR", "%d  /  %d",
-                back_left.getCurrentPosition(), back_right.getCurrentPosition());
-        telemetry.addData("Intake vel", intake.getVelocity());
-        telemetry.addData("Intake pos", intake.getCurrentPosition());
+        telemetry.addData("Shooter gate pos", shooter_gate.getPosition());
+        telemetry.addData("Shooter holder RIGHT", shooter_holder_right.getPosition());
+        telemetry.addData("Shooter holder LEFT", shooter_holder_left.getPosition());
+//        telemetry.addData("Mode", headlessMode ? "HEADLESS (field-centric)" : "ROBOT-centric");
+//        telemetry.addData("Heading", "%.1f°  (Y = reset)", headingDeg);
+//        telemetry.addData("Speed", "[ LB ] " + SPEED_LABELS[speedIndex]
+//                + " [ RB ]  (" + (speedIndex + 1) + "/5)");
+//        telemetry.addData("FL / FR", "%.2f  /  %.2f", fl, fr);
+//        telemetry.addData("BL / BR", "%.2f  /  %.2f", bl, br);
+//        telemetry.addData("Enc FL/FR", "%d  /  %d",
+//                front_left.getCurrentPosition(), front_right.getCurrentPosition());
+//        telemetry.addData("Enc BL/BR", "%d  /  %d",
+//                back_left.getCurrentPosition(), back_right.getCurrentPosition());
+//        telemetry.addData("Intake vel", intake.getVelocity());
+//        telemetry.addData("Intake pos", intake.getCurrentPosition());
         telemetry.update();
     }
 
