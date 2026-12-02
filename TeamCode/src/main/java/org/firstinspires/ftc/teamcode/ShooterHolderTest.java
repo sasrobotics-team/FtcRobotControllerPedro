@@ -8,8 +8,8 @@ import com.qualcomm.robotcore.hardware.Servo;
 public class ShooterHolderTest extends LinearOpMode {
 
     // Tune these two numbers on your robot (see notes at the bottom).
-    static final double CLOSED_POS = 0.0;
-    static final double OPEN_POS   = 0.5;
+    static final double CLOSED_POS = -1;
+    static final double OPEN_POS   = 1;
 
     private Servo holderLeft;
     private Servo holderRight;
