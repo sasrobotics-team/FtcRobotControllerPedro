@@ -12,7 +12,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
-@Disabled
+
 @TeleOp(name = "TeleOpInitial2627", group = "Drive")
 public class TeleOpInitial2627 extends OpMode {
 
