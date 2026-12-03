@@ -32,23 +32,46 @@ public class ServoPositionTuner extends LinearOpMode {
 
     // Keep this the same as in your main TeleOp. If you turn on the full
     // range here, turn it on there too, or your numbers won't match.
-    static final boolean USE_FULL_RANGE = false;
 
+    Servo hand;
+    static final boolean USE_FULL_RANGE = false;
+    double start = 0.8;
+    boolean last_up = false;
+    boolean last_down = false;
+    double current = 0;
     static final double FINE_STEP = 0.01;
     static final double COARSE_STEP = 0.05;
 
     @Override
     public void runOpMode() {
-        Servo left  = hardwareMap.get(Servo.class, "shooter_holder_left");
-        Servo right = hardwareMap.get(Servo.class, "shooter_holder_right");
+        hand = hardwareMap.get(Servo.class, "hand");
 
-        left.setDirection(Servo.Direction.FORWARD);
-        right.setDirection(Servo.Direction.REVERSE);
 
-        if (USE_FULL_RANGE) {
+        waitForStart();
+
+        while (opModeIsActive()) {
+            hand.setPosition(start);
+
+            last_up = gamepad1.dpad_up;
+            last_down = gamepad1.dpad_down;
+
+            if(gamepad1.dpad_up && !last_up){
+                current = hand.getPosition();
+                hand.setPosition(current + 0.05);
+            }
+
+            if(gamepad1.dpad_down && !last_down){
+                current = hand.getPosition();
+                hand.setPosition(current - 0.05);
+            }
+
+
+        /*if (USE_FULL_RANGE) {
             ((ServoImplEx) left).setPwmRange(new PwmRange(500, 2500));
             ((ServoImplEx) right).setPwmRange(new PwmRange(500, 2500));
         }
+
+
 
         double position = 0.5;
         String target = "BOTH";
@@ -61,6 +84,7 @@ public class ServoPositionTuner extends LinearOpMode {
         telemetry.update();
         waitForStart();
 
+        /*
         while (opModeIsActive()) {
             if (gamepad1.a) target = "BOTH";
             if (gamepad1.x) target = "LEFT";
@@ -86,8 +110,8 @@ public class ServoPositionTuner extends LinearOpMode {
                 if (!target.equals("LEFT"))  right.setPosition(position);
             }
 
-            telemetry.addData("Moving", target);
-            telemetry.addData("Position sent", started ? String.format(Locale.US, "%.2f", position) : "none yet");
+         */
+
             telemetry.addData("Range", USE_FULL_RANGE ? "full (300 deg)" : "SDK default (270 deg)");
             telemetry.addLine();
             telemetry.addLine("D-pad up/down = fine, left/right = coarse");

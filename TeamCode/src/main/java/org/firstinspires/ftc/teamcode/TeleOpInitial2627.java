@@ -20,10 +20,11 @@ public class TeleOpInitial2627 extends OpMode {
     DcMotorEx shooter, intake;
     IMU imu;
 
-    Servo shooter_gate, shooter_holder_right, shooter_holder_left;
+    Servo shooter_gate, hand, shooter_hood, shooter_holder_right, shooter_holder_left;
 
-    double gate_neutral = 0.0;
-    double gate_raised = 1.0;
+    double gate_closed = 0.13;
+    double gate_open = 0.09;
+    double hand_start = 0.35;
     double START_POS = 0.45;
     double MOVED_POS = 0.62;   // about 45° from start
 
@@ -63,6 +64,8 @@ public class TeleOpInitial2627 extends OpMode {
         shooter_holder_right = hardwareMap.get(Servo.class, "shooter_holder_right");
         shooter_holder_left = hardwareMap.get(Servo.class, "shooter_holder_left");
         shooter_gate = hardwareMap.get(Servo.class, "shooter_gate");
+        shooter_hood = hardwareMap.get(Servo.class, "shooter_hood");
+        hand = hardwareMap.get(Servo.class, "hand");
 
 
 
@@ -93,8 +96,11 @@ public class TeleOpInitial2627 extends OpMode {
         shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         intake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         shooter_gate.setPosition(START_POS);    // starting point for servo
-        shooter_holder_right.setPosition(gate_neutral);
-        shooter_holder_left.setPosition(gate_neutral);
+        shooter_holder_left.setDirection(Servo.Direction.FORWARD);
+        shooter_holder_right.setDirection(Servo.Direction.REVERSE);
+        //shooter_holder_right.setPosition(gate_closed);
+        //shooter_holder_left.setPosition(gate_closed);
+
 
         // IMU — built into the REV Control Hub.
         // Adjust logoFacingDirection / usbFacingDirection to match how your
@@ -112,28 +118,35 @@ public class TeleOpInitial2627 extends OpMode {
     }
 
     public void start() {
-        // shooter_holder_left.setPosition(gate_raised);
-        //shooter_holder_right.setPosition(gate_raised);
+        shooter_holder_right.setPosition(-gate_closed);
+        shooter_holder_left.setPosition(gate_closed);
         shooter_gate.setPosition(START_POS);
     }
 
     @Override
     public void loop() {
 
+        shooter_holder_right.setPosition(-gate_open);
+        shooter_holder_left.setPosition(gate_open);
+
         boolean aPressed = gamepad1.a;
         boolean xPressed = gamepad1.x;
         boolean leftBumperPressed = gamepad1.left_bumper;
 
         if(leftBumperPressed ) { //&& !prevLeftBumper
-            shooter_holder_right.setPosition(gate_raised);
-            shooter_holder_left.setPosition(gate_raised);
+            shooter_holder_right.setPosition(gate_open);
+            shooter_holder_left.setPosition(gate_open);
         } else {
-            shooter_holder_left.setPosition(gate_neutral);
-            shooter_holder_right.setPosition(gate_neutral);
+            shooter_holder_left.setPosition(gate_closed);
+            shooter_holder_right.setPosition(gate_closed);
         }
 
         if (gamepad1.right_trigger > 0.5) {
             shooter_gate.setPosition(MOVED_POS);
+            intakeOn = true;
+            if (intakeOn) {
+                intake.setVelocity(1000);
+            }
         } else {
             shooter_gate.setPosition(START_POS);
         }
