@@ -33,9 +33,9 @@ public class ServoPositionTuner extends LinearOpMode {
     // Keep this the same as in your main TeleOp. If you turn on the full
     // range here, turn it on there too, or your numbers won't match.
 
-    Servo hand;
+    Servo shooter_holder;
     static final boolean USE_FULL_RANGE = false;
-    double start = 0.8;
+    double start = 0.5;
     boolean last_up = false;
     boolean last_down = false;
     double current = 0;
@@ -44,25 +44,21 @@ public class ServoPositionTuner extends LinearOpMode {
 
     @Override
     public void runOpMode() {
-        hand = hardwareMap.get(Servo.class, "hand");
+        shooter_holder = hardwareMap.get(Servo.class, "shooter_holder");
 
 
         waitForStart();
 
         while (opModeIsActive()) {
-            hand.setPosition(start);
+            shooter_holder.setPosition(start);
 
-            last_up = gamepad1.dpad_up;
-            last_down = gamepad1.dpad_down;
-
-            if(gamepad1.dpad_up && !last_up){
-                current = hand.getPosition();
-                hand.setPosition(current + 0.05);
+            if (aPressed && !prevA) {
+                intakeOn = !intakeOn;
             }
-
-            if(gamepad1.dpad_down && !last_down){
-                current = hand.getPosition();
-                hand.setPosition(current - 0.05);
+            if (intakeOn) {
+                intake.setVelocity(1000); // ** Renn modified intake speed **
+            } else {
+                intake.setVelocity(0);
             }
 
 

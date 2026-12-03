@@ -22,9 +22,10 @@ public class TeleOpInitial2627 extends OpMode {
 
     Servo shooter_gate, hand, shooter_hood, shooter_holder_right, shooter_holder_left;
 
-    double gate_closed = 0.13;
-    double gate_open = 0.09;
+    double gate_closed = 0.87; // 0.13;
+    double gate_open = 0.91; // 0.09;
     double hand_start = 0.35;
+
     double START_POS = 0.45;
     double MOVED_POS = 0.62;   // about 45° from start
 
@@ -32,7 +33,7 @@ public class TeleOpInitial2627 extends OpMode {
     // 5 speed levels — left bumper = slower, right bumper = faster
     private static final double[] SPEED_MODES = {0.25, 0.40, 0.60, 0.80, 1.00};
     private static final String[] SPEED_LABELS = {"25%", "40%", "60%", "80%", "100%"};
-    private int speedIndex = 2; // default 60%
+    // private int speedIndex = 2; // default 60%
 
     // Front-right motor runs faster than the others on this chassis.
     // Reduce its output by this factor to keep the robot tracking straight.
@@ -96,10 +97,8 @@ public class TeleOpInitial2627 extends OpMode {
         shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         intake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         shooter_gate.setPosition(START_POS);    // starting point for servo
-        shooter_holder_left.setDirection(Servo.Direction.FORWARD);
-        shooter_holder_right.setDirection(Servo.Direction.REVERSE);
-        //shooter_holder_right.setPosition(gate_closed);
-        //shooter_holder_left.setPosition(gate_closed);
+        shooter_holder_left.setDirection(Servo.Direction.REVERSE); // changed these
+        shooter_holder_right.setDirection(Servo.Direction.FORWARD);
 
 
         // IMU — built into the REV Control Hub.
@@ -118,7 +117,7 @@ public class TeleOpInitial2627 extends OpMode {
     }
 
     public void start() {
-        shooter_holder_right.setPosition(-gate_closed);
+        shooter_holder_right.setPosition(gate_closed);
         shooter_holder_left.setPosition(gate_closed);
         shooter_gate.setPosition(START_POS);
     }
@@ -126,20 +125,18 @@ public class TeleOpInitial2627 extends OpMode {
     @Override
     public void loop() {
 
-        shooter_holder_right.setPosition(-gate_open);
+        shooter_holder_right.setPosition(gate_open);
         shooter_holder_left.setPosition(gate_open);
 
         boolean aPressed = gamepad1.a;
         boolean xPressed = gamepad1.x;
         boolean leftBumperPressed = gamepad1.left_bumper;
 
-        if(leftBumperPressed ) { //&& !prevLeftBumper
-            shooter_holder_right.setPosition(gate_open);
-            shooter_holder_left.setPosition(gate_open);
-        } else {
-            shooter_holder_left.setPosition(gate_closed);
-            shooter_holder_right.setPosition(gate_closed);
-        }
+//        shooter_hood.setPosition();
+
+//        if(leftBumperPressed && !prevLeftBumper) {
+//            shooter_hood
+//        }
 
         if (gamepad1.right_trigger > 0.5) {
             shooter_gate.setPosition(MOVED_POS);
@@ -195,7 +192,7 @@ public class TeleOpInitial2627 extends OpMode {
             imu.resetYaw(); // re-zero "forward" to current robot facing
         }
 
-        prevB = bPressed;
+        /*prevB = bPressed;
         prevY = yPressed;
 
         // ── SPEED CONTROL ─────────────────────────────────────────────────────
@@ -213,6 +210,8 @@ public class TeleOpInitial2627 extends OpMode {
         prevRightBumper = rightBumper;
 
         double speedMultiplier = SPEED_MODES[speedIndex];
+
+        */
 
         // ── INPUTS ────────────────────────────────────────────────────────────
         double x = gamepad1.left_stick_x;   // strafe
@@ -263,10 +262,10 @@ public class TeleOpInitial2627 extends OpMode {
         fr *= FR_SCALE;
 
         // Apply speed multiplier
-        fl *= speedMultiplier;
-        fr *= speedMultiplier;
-        bl *= speedMultiplier;
-        br *= speedMultiplier;
+        //fl *= speedMultiplier;
+        //fr *= speedMultiplier;
+        //bl *= speedMultiplier;
+        //br *= speedMultiplier;
 
         // ── DRIVE OUTPUT ──────────────────────────────────────────────────────
         if (x == 0 && y == 0 && rx == 0) {
