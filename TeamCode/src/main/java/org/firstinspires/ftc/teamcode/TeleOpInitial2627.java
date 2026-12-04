@@ -1,12 +1,10 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.Servo;
 
@@ -20,11 +18,13 @@ public class TeleOpInitial2627 extends OpMode {
     DcMotorEx shooter, intake;
     IMU imu;
 
-    Servo shooter_gate, hand, shooter_hood, shooter_holder_right, shooter_holder_left;
+    Servo shooter_gate, hand, shooter_hood, intake_holder_right, intake_holder_left;
 
-    double gate_closed = 0.87; // 0.13;
-    double gate_open = 0.91; // 0.09;
-    double hand_start = 0.35;
+    double intake_holder_closed = 0.87; // 0.13;
+    double intake_holder_open = 0.91; // 0.09;
+    double hand_closed = 0.5;
+    double hand_open = 0.35;
+    double shooter_hood_start = 0.3;
 
     double START_POS = 0.45;
     double MOVED_POS = 0.62;   // about 45° from start
@@ -42,16 +42,18 @@ public class TeleOpInitial2627 extends OpMode {
 
     // Headless (field-centric) mode — toggled by B, heading reset by Y
     private boolean headlessMode = false;
-    private boolean prevB = false;
-    private boolean prevY = false;
+    private boolean prevLeftArrow = false;
+    private boolean prevRightArrow = false;
 
-    // Edge-detection state for bumpers
-    private boolean prevLeftBumper = false;
     private boolean prevRightBumper = false;
 
+    double shooter_hood_position = 0.76;
     boolean prevA = false;
     boolean prevX = false;
+    boolean prevB = false;
+    boolean prevY = false;
     boolean intakeOn = false;
+    boolean handOpen = false;
     boolean shooterOn = false;
 
     @Override
@@ -62,8 +64,8 @@ public class TeleOpInitial2627 extends OpMode {
         back_right = hardwareMap.get(DcMotor.class, "back_right");
         intake = hardwareMap.get(DcMotorEx.class, "intake");
         shooter = hardwareMap.get(DcMotorEx.class, "shooter");
-        shooter_holder_right = hardwareMap.get(Servo.class, "shooter_holder_right");
-        shooter_holder_left = hardwareMap.get(Servo.class, "shooter_holder_left");
+        intake_holder_right = hardwareMap.get(Servo.class, "intake_holder_right");
+        intake_holder_left = hardwareMap.get(Servo.class, "intake_holder_left");
         shooter_gate = hardwareMap.get(Servo.class, "shooter_gate");
         shooter_hood = hardwareMap.get(Servo.class, "shooter_hood");
         hand = hardwareMap.get(Servo.class, "hand");
@@ -97,8 +99,8 @@ public class TeleOpInitial2627 extends OpMode {
         shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         intake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         shooter_gate.setPosition(START_POS);    // starting point for servo
-        shooter_holder_left.setDirection(Servo.Direction.REVERSE); // changed these
-        shooter_holder_right.setDirection(Servo.Direction.FORWARD);
+        intake_holder_left.setDirection(Servo.Direction.REVERSE); // changed these
+        intake_holder_right.setDirection(Servo.Direction.FORWARD);
 
 
         // IMU — built into the REV Control Hub.
@@ -117,42 +119,71 @@ public class TeleOpInitial2627 extends OpMode {
     }
 
     public void start() {
-        shooter_holder_right.setPosition(gate_closed);
-        shooter_holder_left.setPosition(gate_closed);
+        intake_holder_right.setPosition(intake_holder_closed);
+        intake_holder_left.setPosition(intake_holder_closed);
         shooter_gate.setPosition(START_POS);
+        shooter_hood.setPosition(shooter_hood_start);
+        hand.setPosition(hand_closed);
     }
 
     @Override
     public void loop() {
 
-        shooter_holder_right.setPosition(gate_open);
-        shooter_holder_left.setPosition(gate_open);
+        intake_holder_right.setPosition(intake_holder_open);
+        intake_holder_left.setPosition(intake_holder_open);
 
         boolean aPressed = gamepad1.a;
         boolean xPressed = gamepad1.x;
-        boolean leftBumperPressed = gamepad1.left_bumper;
+        boolean rightBumper = gamepad1.rightBumperWasPressed();
 
-//        shooter_hood.setPosition();
+        boolean right_arrow = gamepad1.dpad_right;
+        boolean left_arrow = gamepad1.dpad_left;
 
-//        if(leftBumperPressed && !prevLeftBumper) {
-//            shooter_hood
-//        }
+
+
+        // Right arrow: move up by 0.01 per press
+        if (right_arrow && !prevRightArrow) {
+            shooter_hood.setPosition(shooter_hood_position);
+            shooter_hood_position += 0.02;
+            shooter_hood.setPosition(shooter_hood_position);
+        }
+        // Left arrow: move down by 0.01 per press
+        if (left_arrow && !prevLeftArrow) {
+            shooter_hood.setPosition(shooter_hood_position);
+            shooter_hood_position -= 0.02;
+            shooter_hood.setPosition(shooter_hood_position);
+        }
+
+
+        prevRightArrow = right_arrow;
+        prevLeftArrow = left_arrow;
+
 
         if (gamepad1.right_trigger > 0.5) {
             shooter_gate.setPosition(MOVED_POS);
             intakeOn = true;
             if (intakeOn) {
-                intake.setVelocity(1000);
+                intake.setVelocity(2000);
             }
         } else {
             shooter_gate.setPosition(START_POS);
+        }
+
+        if(rightBumper && !prevRightBumper) {
+            handOpen = !handOpen;
+        }
+
+        if(handOpen) {
+            hand.setPosition(hand_open);
+        } else {
+            hand.setPosition(hand_closed);
         }
 
         if (aPressed && !prevA) {
             intakeOn = !intakeOn;
         }
         if (intakeOn) {
-            intake.setVelocity(1000); // ** Renn modified intake speed **
+            intake.setVelocity(2000); // ** Renn modified intake speed **
         } else {
             intake.setVelocity(0);
         }
@@ -165,17 +196,19 @@ public class TeleOpInitial2627 extends OpMode {
             intake.setDirection(DcMotor.Direction.FORWARD);
         }
 
+        prevX = xPressed;
 
         // ── SHOOTER (dpad_down = on, dpad_up = off) ───────────────────────────
         if (gamepad1.dpad_down) {
             shooterOn = true;
+            shooter_hood.setPosition(shooter_hood_position);
         }
         if (gamepad1.dpad_up) {
             shooterOn = false;
         }
 
         if (shooterOn) {
-            shooter.setVelocity(-1500);
+            shooter.setVelocity(-1600);
         } else {
             shooter.setVelocity(0);
         }
@@ -285,8 +318,8 @@ public class TeleOpInitial2627 extends OpMode {
         double headingDeg = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
         telemetry.addData("Trigger", gamepad1.right_trigger);
         telemetry.addData("Shooter gate pos", shooter_gate.getPosition());
-        telemetry.addData("Shooter holder RIGHT", shooter_holder_right.getPosition());
-        telemetry.addData("Shooter holder LEFT", shooter_holder_left.getPosition());
+        telemetry.addData("Shooter holder RIGHT", intake_holder_right.getPosition());
+        telemetry.addData("Shooter holder LEFT", intake_holder_left.getPosition());
 //        telemetry.addData("Mode", headlessMode ? "HEADLESS (field-centric)" : "ROBOT-centric");
 //        telemetry.addData("Heading", "%.1f°  (Y = reset)", headingDeg);
 //        telemetry.addData("Speed", "[ LB ] " + SPEED_LABELS[speedIndex]

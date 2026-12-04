@@ -50,6 +50,7 @@ public class ServoPositionTuner extends LinearOpMode {
         waitForStart();
 
         while (opModeIsActive()) {
+            /*
             shooter_holder.setPosition(start);
 
             if (aPressed && !prevA) {
@@ -61,12 +62,14 @@ public class ServoPositionTuner extends LinearOpMode {
                 intake.setVelocity(0);
             }
 
+             */
 
-        /*if (USE_FULL_RANGE) {
+        /*
+        if (USE_FULL_RANGE) {
             ((ServoImplEx) left).setPwmRange(new PwmRange(500, 2500));
             ((ServoImplEx) right).setPwmRange(new PwmRange(500, 2500));
         }
-
+        */
 
 
         double position = 0.5;

@@ -19,8 +19,8 @@ public class ShooterHolderTest extends LinearOpMode {
 
     @Override
     public void runOpMode() {
-        holderLeft  = hardwareMap.get(Servo.class, "shooter_holder_left");
-        holderRight = hardwareMap.get(Servo.class, "shooter_holder_right");
+        holderLeft  = hardwareMap.get(Servo.class, "intake_holder_left");
+        holderRight = hardwareMap.get(Servo.class, "intake_holder_right");
 
         // The servos face each other, so one has to run backwards for both
         // doors to swing the same way. If they move in opposite directions
@@ -65,7 +65,7 @@ public class ShooterHolderTest extends LinearOpMode {
 /*
  * TUNING NOTES
  * 1. In the robot configuration, set both ports as "Servo" (not Continuous
- *    Rotation), named exactly shooter_holder_left and shooter_holder_right.
+ *    Rotation), named exactly intake_holder_left and intake_holder_right.
  * 2. Before attaching the horns, run this OpMode so the servos sit at
  *    CLOSED_POS, then attach each horn with its door in the closed spot.
  *    This keeps the two sides lined up.
