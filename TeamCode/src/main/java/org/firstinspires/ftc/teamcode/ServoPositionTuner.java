@@ -2,11 +2,7 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.PwmControl.PwmRange;
 import com.qualcomm.robotcore.hardware.Servo;
-import com.qualcomm.robotcore.hardware.ServoImplEx;
-
-import java.util.Locale;
 
 /*
  * SERVO POSITION TUNER
@@ -33,7 +29,7 @@ public class ServoPositionTuner extends LinearOpMode {
     // Keep this the same as in your main TeleOp. If you turn on the full
     // range here, turn it on there too, or your numbers won't match.
 
-    Servo shooter_holder;
+    Servo flower_right, flower_left;
     static final boolean USE_FULL_RANGE = false;
     double start = 0.5;
     boolean last_up = false;
@@ -41,35 +37,50 @@ public class ServoPositionTuner extends LinearOpMode {
     double current = 0;
     static final double FINE_STEP = 0.01;
     static final double COARSE_STEP = 0.05;
+    private double flower_position = 0.5;
+    private boolean prevRightArrow = false;
+    private boolean prevLeftArrow = false;
+
+
 
     @Override
     public void runOpMode() {
-        shooter_holder = hardwareMap.get(Servo.class, "shooter_holder");
 
+
+
+        flower_right = hardwareMap.get(Servo.class, "flower_right");
+        flower_left = hardwareMap.get(Servo.class, "flower_left");
+
+        flower_left.setDirection(Servo.Direction.REVERSE); // changed these
+        flower_right.setDirection(Servo.Direction.FORWARD);
 
         waitForStart();
 
         while (opModeIsActive()) {
-            /*
-            shooter_holder.setPosition(start);
+            boolean right_arrow = gamepad1.dpad_right;
+            boolean left_arrow = gamepad1.dpad_left;
 
-            if (aPressed && !prevA) {
-                intakeOn = !intakeOn;
+
+
+            if (right_arrow && !prevRightArrow) {
+                flower_right.setPosition(flower_position);
+                flower_left.setPosition(flower_position);
+                flower_position += 0.02;
+                flower_right.setPosition(flower_position);
+                flower_left.setPosition(flower_position);
             }
-            if (intakeOn) {
-                intake.setVelocity(1000); // ** Renn modified intake speed **
-            } else {
-                intake.setVelocity(0);
+            // Left arrow: move down by 0.01 per press
+            if (left_arrow && !prevLeftArrow) {
+                flower_right.setPosition(flower_position);
+                flower_left.setPosition(flower_position);
+                flower_position -= 0.02;
+                flower_right.setPosition(flower_position);
+                flower_left.setPosition(flower_position);
             }
 
-             */
+            prevRightArrow = right_arrow;
+            prevLeftArrow = left_arrow;
 
-        /*
-        if (USE_FULL_RANGE) {
-            ((ServoImplEx) left).setPwmRange(new PwmRange(500, 2500));
-            ((ServoImplEx) right).setPwmRange(new PwmRange(500, 2500));
-        }
-        */
 
 
         double position = 0.5;
@@ -115,6 +126,7 @@ public class ServoPositionTuner extends LinearOpMode {
             telemetry.addLine();
             telemetry.addLine("D-pad up/down = fine, left/right = coarse");
             telemetry.addLine("A = both, X = left only, B = right only, Y = 0.5");
+            telemetry.addData("Flower position", flower_position);
             telemetry.update();
         }
     }

@@ -45,7 +45,8 @@ public class TeleOpInitial2627 extends OpMode {
     private boolean prevLeftArrow = false;
     private boolean prevRightArrow = false;
 
-    private boolean prevRightBumper = false;
+
+    private boolean prevLeftBumper = false;
 
     double shooter_hood_position = 0.76;
     boolean prevA = false;
@@ -53,8 +54,9 @@ public class TeleOpInitial2627 extends OpMode {
     boolean prevB = false;
     boolean prevY = false;
     boolean intakeOn = false;
-    boolean handOpen = false;
+//    boolean handOpen = false;
     boolean shooterOn = false;
+
 
     @Override
     public void init() {
@@ -73,10 +75,10 @@ public class TeleOpInitial2627 extends OpMode {
 
 
         // Motor directions
-        front_left.setDirection(DcMotor.Direction.REVERSE);
-        back_left.setDirection(DcMotor.Direction.REVERSE);
-        front_right.setDirection(DcMotor.Direction.FORWARD);
-        back_right.setDirection(DcMotor.Direction.FORWARD);
+        front_left.setDirection(DcMotor.Direction.FORWARD);
+        back_left.setDirection(DcMotor.Direction.FORWARD);
+        front_right.setDirection(DcMotor.Direction.REVERSE);
+        back_right.setDirection(DcMotor.Direction.REVERSE);
         intake.setDirection(DcMotor.Direction.REVERSE);
         shooter.setDirection(DcMotor.Direction.FORWARD);
 
@@ -98,7 +100,6 @@ public class TeleOpInitial2627 extends OpMode {
         intake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         intake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        shooter_gate.setPosition(START_POS);    // starting point for servo
         intake_holder_left.setDirection(Servo.Direction.REVERSE); // changed these
         intake_holder_right.setDirection(Servo.Direction.FORWARD);
 
@@ -114,16 +115,18 @@ public class TeleOpInitial2627 extends OpMode {
         imu.initialize(imuParams);
         imu.resetYaw();
 
-        telemetry.addData("Status", "Initialized — waiting for start");
-        telemetry.update();
-    }
-
-    public void start() {
         intake_holder_right.setPosition(intake_holder_closed);
         intake_holder_left.setPosition(intake_holder_closed);
         shooter_gate.setPosition(START_POS);
         shooter_hood.setPosition(shooter_hood_start);
         hand.setPosition(hand_closed);
+
+        telemetry.addData("Status", "Initialized — waiting for start");
+        telemetry.update();
+    }
+
+    public void start() {
+
     }
 
     @Override
@@ -134,10 +137,11 @@ public class TeleOpInitial2627 extends OpMode {
 
         boolean aPressed = gamepad1.a;
         boolean xPressed = gamepad1.x;
-        boolean rightBumper = gamepad1.rightBumperWasPressed();
+        boolean leftBumper = gamepad1.leftBumperWasPressed();
 
         boolean right_arrow = gamepad1.dpad_right;
         boolean left_arrow = gamepad1.dpad_left;
+        double shooter_velocity = shooter.getVelocity();
 
 
 
@@ -169,11 +173,7 @@ public class TeleOpInitial2627 extends OpMode {
             shooter_gate.setPosition(START_POS);
         }
 
-        if(rightBumper && !prevRightBumper) {
-            handOpen = !handOpen;
-        }
-
-        if(handOpen) {
+        if (gamepad1.right_bumper) {
             hand.setPosition(hand_open);
         } else {
             hand.setPosition(hand_closed);
@@ -208,7 +208,7 @@ public class TeleOpInitial2627 extends OpMode {
         }
 
         if (shooterOn) {
-            shooter.setVelocity(-1600);
+            shooter.setVelocity(-1500);
         } else {
             shooter.setVelocity(0);
         }
@@ -224,6 +224,9 @@ public class TeleOpInitial2627 extends OpMode {
         if (yPressed && !prevY) {
             imu.resetYaw(); // re-zero "forward" to current robot facing
         }
+
+        prevB = bPressed;
+        prevY = yPressed;
 
         /*prevB = bPressed;
         prevY = yPressed;
@@ -248,7 +251,7 @@ public class TeleOpInitial2627 extends OpMode {
 
         // ── INPUTS ────────────────────────────────────────────────────────────
         double x = gamepad1.left_stick_x;   // strafe
-        double y = gamepad1.left_stick_y;    // forward/back (sign flipped to match current motor directions)
+        double y = -gamepad1.left_stick_y;    // forward/back (sign flipped to match current motor directions)
         double rx = gamepad1.right_stick_x;  // rotation
 
         // Dead zone — prevents motor chatter when sticks sit slightly off-center
@@ -320,6 +323,9 @@ public class TeleOpInitial2627 extends OpMode {
         telemetry.addData("Shooter gate pos", shooter_gate.getPosition());
         telemetry.addData("Shooter holder RIGHT", intake_holder_right.getPosition());
         telemetry.addData("Shooter holder LEFT", intake_holder_left.getPosition());
+        telemetry.addData("Shooter velocity", shooter_velocity);
+        telemetry.addData("Mode", headlessMode ? "HEADLESS (field-centric)" : "ROBOT-centric");
+        telemetry.addData("Heading", "%.1f°  (Y = reset)", headingDeg);
 //        telemetry.addData("Mode", headlessMode ? "HEADLESS (field-centric)" : "ROBOT-centric");
 //        telemetry.addData("Heading", "%.1f°  (Y = reset)", headingDeg);
 //        telemetry.addData("Speed", "[ LB ] " + SPEED_LABELS[speedIndex]
