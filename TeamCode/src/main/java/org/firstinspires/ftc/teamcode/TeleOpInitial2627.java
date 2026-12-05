@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.Servo;
 
@@ -23,7 +24,7 @@ public class TeleOpInitial2627 extends OpMode {
     double intake_holder_closed = 0.87; // 0.13;
     double intake_holder_open = 0.91; // 0.09;
     double hand_closed = 0.5;
-    double hand_open = 0.35;
+    double hand_open = 0.14;
     double shooter_hood_start = 0.3;
 
     double START_POS = 0.45;
@@ -54,7 +55,7 @@ public class TeleOpInitial2627 extends OpMode {
     boolean prevB = false;
     boolean prevY = false;
     boolean intakeOn = false;
-//    boolean handOpen = false;
+    boolean handOpen = false;
     boolean shooterOn = false;
 
 
@@ -115,18 +116,13 @@ public class TeleOpInitial2627 extends OpMode {
         imu.initialize(imuParams);
         imu.resetYaw();
 
-        intake_holder_right.setPosition(intake_holder_closed);
-        intake_holder_left.setPosition(intake_holder_closed);
-        shooter_gate.setPosition(START_POS);
-        shooter_hood.setPosition(shooter_hood_start);
-        hand.setPosition(hand_closed);
 
         telemetry.addData("Status", "Initialized — waiting for start");
         telemetry.update();
     }
 
     public void start() {
-
+        shooter_hood.setPosition(shooter_hood_position);
     }
 
     @Override
@@ -183,20 +179,20 @@ public class TeleOpInitial2627 extends OpMode {
             intakeOn = !intakeOn;
         }
         if (intakeOn) {
-            intake.setVelocity(2000); // ** Renn modified intake speed **
+            intake.setVelocity(-2000); // ** Renn modified intake speed **
         } else {
             intake.setVelocity(0);
         }
 
         prevA = aPressed;
 
-        if(xPressed && !prevX) {
-            intake.setDirection(DcMotor.Direction.REVERSE);
+
+        if (gamepad1.x) {
+            intake.setVelocity(2000);
         } else {
-            intake.setDirection(DcMotor.Direction.FORWARD);
+            intakeOn = intakeOn;
         }
 
-        prevX = xPressed;
 
         // ── SHOOTER (dpad_down = on, dpad_up = off) ───────────────────────────
         if (gamepad1.dpad_down) {
@@ -208,7 +204,7 @@ public class TeleOpInitial2627 extends OpMode {
         }
 
         if (shooterOn) {
-            shooter.setVelocity(-1500);
+            shooter.setVelocity(-1525);
         } else {
             shooter.setVelocity(0);
         }

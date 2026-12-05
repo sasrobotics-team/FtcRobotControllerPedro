@@ -29,7 +29,7 @@ public class ServoPositionTuner extends LinearOpMode {
     // Keep this the same as in your main TeleOp. If you turn on the full
     // range here, turn it on there too, or your numbers won't match.
 
-    Servo flower_right, flower_left;
+    Servo hand;
     static final boolean USE_FULL_RANGE = false;
     double start = 0.5;
     boolean last_up = false;
@@ -45,89 +45,43 @@ public class ServoPositionTuner extends LinearOpMode {
 
     @Override
     public void runOpMode() {
+        hand = hardwareMap.get(Servo.class, "hand");
 
+        double hand_closed = 0.5;
+        double hand_open = 0.35;
+        double position = hand_closed;
 
+        hand.setPosition(position);
 
-        flower_right = hardwareMap.get(Servo.class, "flower_right");
-        flower_left = hardwareMap.get(Servo.class, "flower_left");
-
-        flower_left.setDirection(Servo.Direction.REVERSE); // changed these
-        flower_right.setDirection(Servo.Direction.FORWARD);
-
-        waitForStart();
-
-        while (opModeIsActive()) {
-            boolean right_arrow = gamepad1.dpad_right;
-            boolean left_arrow = gamepad1.dpad_left;
-
-
-
-            if (right_arrow && !prevRightArrow) {
-                flower_right.setPosition(flower_position);
-                flower_left.setPosition(flower_position);
-                flower_position += 0.02;
-                flower_right.setPosition(flower_position);
-                flower_left.setPosition(flower_position);
-            }
-            // Left arrow: move down by 0.01 per press
-            if (left_arrow && !prevLeftArrow) {
-                flower_right.setPosition(flower_position);
-                flower_left.setPosition(flower_position);
-                flower_position -= 0.02;
-                flower_right.setPosition(flower_position);
-                flower_left.setPosition(flower_position);
-            }
-
-            prevRightArrow = right_arrow;
-            prevLeftArrow = left_arrow;
-
-
-
-        double position = 0.5;
-        String target = "BOTH";
-        boolean started = false;
-
-        // Previous button states, so each press counts once.
         boolean lastUp = false, lastDown = false, lastLeft = false, lastRight = false;
 
-        telemetry.addLine("Press PLAY, then a d-pad button to start moving.");
+        telemetry.addLine("Press PLAY, then use the d-pad.");
         telemetry.update();
         waitForStart();
 
-        /*
         while (opModeIsActive()) {
-            if (gamepad1.a) target = "BOTH";
-            if (gamepad1.x) target = "LEFT";
-            if (gamepad1.b) target = "RIGHT";
-
-            boolean changed = false;
-            if (gamepad1.dpad_up && !lastUp)       { position += FINE_STEP;   changed = true; }
-            if (gamepad1.dpad_down && !lastDown)   { position -= FINE_STEP;   changed = true; }
-            if (gamepad1.dpad_right && !lastRight) { position += COARSE_STEP; changed = true; }
-            if (gamepad1.dpad_left && !lastLeft)   { position -= COARSE_STEP; changed = true; }
-            if (gamepad1.y)                        { position = 0.5;          changed = true; }
+            // Each press moves one step, no matter how long you hold the button
+            if (gamepad1.dpad_up && !lastUp)       position += FINE_STEP;
+            if (gamepad1.dpad_down && !lastDown)   position -= FINE_STEP;
+            if (gamepad1.dpad_right && !lastRight) position += COARSE_STEP;
+            if (gamepad1.dpad_left && !lastLeft)   position -= COARSE_STEP;
+            if (gamepad1.y) position = 0.5;
+            if (gamepad1.a) position = hand_closed;
+            if (gamepad1.b) position = hand_open;
 
             lastUp = gamepad1.dpad_up;
             lastDown = gamepad1.dpad_down;
             lastLeft = gamepad1.dpad_left;
             lastRight = gamepad1.dpad_right;
 
-            position = Math.max(0.0, Math.min(1.0, position));
+            position = Math.max(0.0, Math.min(1.0, position)); // keep it between 0 and 1
+            hand.setPosition(position);
 
-            if (changed) {
-                started = true;
-                if (!target.equals("RIGHT")) left.setPosition(position);
-                if (!target.equals("LEFT"))  right.setPosition(position);
-            }
-
-         */
-
-            telemetry.addData("Range", USE_FULL_RANGE ? "full (300 deg)" : "SDK default (270 deg)");
-            telemetry.addLine();
-            telemetry.addLine("D-pad up/down = fine, left/right = coarse");
-            telemetry.addLine("A = both, X = left only, B = right only, Y = 0.5");
-            telemetry.addData("Flower position", flower_position);
+            telemetry.addLine("D-pad up/down = 0.01, left/right = 0.05");
+            telemetry.addLine("Y = 0.5, A = closed, B = open");
+            telemetry.addData("Hand position", "%.2f", position);
             telemetry.update();
         }
     }
+
 }
