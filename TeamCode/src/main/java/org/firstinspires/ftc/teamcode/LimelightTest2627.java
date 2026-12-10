@@ -1,19 +1,27 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
+import com.qualcomm.hardware.limelightvision.LLResultTypes;
+import com.qualcomm.hardware.limelightvision.LLStatus;
 
 @TeleOp(name = "LimelightTest2627")
-public class LimelightTest2627 extends LinearOpMode {
+public class LimelightTest2627 extends OpMode {
 
     private Limelight3A limelight;
 
     @Override
-    public void runOpMode() {
-        // 1. Map the hardware using the exact name from your Driver Station config
+    public void init() {
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
+        limelight.setPollRateHz(100);
+        limelight.start();
+    }
+
+    @Override
+    public void loop() {
 
         // 2. Set polling rate (Hz) and select your pipeline index (0-9)
         limelight.setPollRateHz(100);
