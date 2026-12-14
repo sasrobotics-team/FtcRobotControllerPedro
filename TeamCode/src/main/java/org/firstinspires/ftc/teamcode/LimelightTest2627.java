@@ -30,9 +30,6 @@ public class LimelightTest2627 extends OpMode {
         // 3. Start polling for vision data
         limelight.start();
 
-        waitForStart();
-
-        while (opModeIsActive()) {
             // 4. Fetch the latest vision frame
             LLResult result = limelight.getLatestResult();
 
@@ -52,6 +49,6 @@ public class LimelightTest2627 extends OpMode {
         }
 
         // 5. Stop polling when the OpMode ends
-        limelight.stop();
+
     }
-}
+
