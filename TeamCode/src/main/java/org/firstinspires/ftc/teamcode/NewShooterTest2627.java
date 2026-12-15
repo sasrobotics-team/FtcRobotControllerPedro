@@ -38,9 +38,9 @@ public class NewShooterTest2627 extends OpMode {
 
 
         // Motor directions
-        shooter_front_left.setDirection(DcMotor.Direction.FORWARD);
-        shooter_front_right.setDirection(DcMotor.Direction.FORWARD);
-        shooter_back.setDirection(DcMotor.Direction.FORWARD);
+        shooter_front_left.setDirection(DcMotor.Direction.REVERSE); // changed from forward to reverse 12-14 8pm
+        shooter_front_right.setDirection(DcMotor.Direction.REVERSE); // same
+        shooter_back.setDirection(DcMotor.Direction.REVERSE); // same
 
         // Brake on zero power — hard stop when sticks are released
         shooter_front_left.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -118,7 +118,7 @@ public class NewShooterTest2627 extends OpMode {
         // Left arrow: move down by 100 per press
         if (up_arrow && yPressed) {
             shooter_front_right.setVelocity(shooter_front_right_velocity);
-            shooter_front_right_velocity -= 100;
+            shooter_front_right_velocity -= 6000;
             shooter_front_right.setVelocity(shooter_front_right_velocity);
         }
 
@@ -128,13 +128,13 @@ public class NewShooterTest2627 extends OpMode {
         // Right arrow: move up by 100 per press
         if (up_arrow && bPressed) {
             shooter_back.setVelocity(shooter_back_velocity);
-            shooter_back_velocity += 100;
+            shooter_back_velocity += 6000;
             shooter_back.setVelocity(shooter_back_velocity);
         }
         // Left arrow: move down by 100 per press
         if (up_arrow && bPressed) {
             shooter_back.setVelocity(shooter_back_velocity);
-            shooter_back_velocity -= 100;
+            shooter_back_velocity -= 6000;
             shooter_back.setVelocity(shooter_back_velocity);
         }
 
