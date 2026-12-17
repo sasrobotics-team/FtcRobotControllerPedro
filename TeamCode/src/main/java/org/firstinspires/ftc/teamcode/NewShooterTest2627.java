@@ -4,6 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 
 
@@ -24,7 +25,7 @@ public class NewShooterTest2627 extends OpMode {
     boolean prevY = false;
     boolean shooterOn = false;
 
-    double shooter_velo_start = 1000;
+    double shooter_velo_start = 6000;
 
 
     @Override
@@ -38,7 +39,7 @@ public class NewShooterTest2627 extends OpMode {
 
 
         // Motor directions
-        shooter_front_left.setDirection(DcMotor.Direction.REVERSE); // changed from forward to reverse 12-14 8pm
+        shooter_front_left.setDirection(DcMotor.Direction.REVERSE); // changed from reverse to forward 12-16 7.30pm(it should be forward when shooter facing down, and reverse when shooter facing up)
         shooter_front_right.setDirection(DcMotor.Direction.REVERSE); // same
         shooter_back.setDirection(DcMotor.Direction.REVERSE); // same
 
@@ -89,7 +90,6 @@ public class NewShooterTest2627 extends OpMode {
         double shooter_front_left_velocity = shooter_front_left.getVelocity();
         double shooter_front_right_velocity = shooter_front_left.getVelocity();
         double shooter_back_velocity = shooter_front_left.getVelocity();
-
 
 
         // Right arrow: move up by 100 per press
